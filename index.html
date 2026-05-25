@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050505" />
+  <title>FLAME — Visual Designer</title>
+  <meta name="description" content="Flame — Graphic designer crafting fire-grade thumbnails, banners, logos, illustrations & stickers." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:#050505; --bg2:#080808; --bg3:#0f0f0f; --card:#0b0b0b;
+  --bdr:rgba(255,255,255,0.06); --bdr2:rgba(255,255,255,0.1);
+  --f1:#FF3300; --f2:#FF6600; --f3:#FFD000;
+  --txt:#efefef; --mid:#888; --dim:#444;
+  --ease:cubic-bezier(0.16,1,0.3,1);
+  --s5:clamp(40px,6vw,80px);
+  --t-xs:clamp(10px,1.8vw,11px); --t-sm:clamp(12px,2vw,14px);
+  --t-md:clamp(14px,2.2vw,16px); --t-2xl:clamp(48px,9vw,96px);
+  --t-3xl:clamp(64px,13vw,160px); --nav-h:68px;
+}
+html { scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
+body { background:var(--bg); color:var(--txt); font-family:'Inter',sans-serif; line-height:1.6; overflow-x:hidden; cursor:none; -webkit-font-smoothing:antialiased; }
+@media (pointer:coarse) { body { cursor:auto; } }
+a { text-decoration:none; color:inherit; }
+img { display:block; width:100%; height:auto; }
+button { border:none; background:none; font-family:inherit; color:inherit; cursor:none; }
+@media (pointer:coarse) { button { cursor:pointer; } }
+::selection { background:rgba(255,51,0,0.25); }
+::-webkit-scrollbar { width:2px; } ::-webkit-scrollbar-track { background:var(--bg); } ::-webkit-scrollbar-thumb { background:var(--f1); }
+
+/* CURSOR */
+#cursor-dot,#cursor-ring { position:fixed; top:0; left:0; pointer-events:none; z-index:9999; border-radius:50%; transform:translate(-50%,-50%); will-change:left,top; }
+#cursor-dot { width:5px; height:5px; background:var(--f3); }
+#cursor-ring { width:34px; height:34px; border:1px solid rgba(255,51,0,0.5); transition:width .3s var(--ease),height .3s var(--ease),border-color .3s; }
+#cursor-ring.on { width:52px; height:52px; border-color:var(--f3); }
+@media (pointer:coarse) { #cursor-dot,#cursor-ring { display:none; } }
+
+/* GRAIN */
+body::after { content:''; position:fixed; inset:0; z-index:2000; pointer-events:none; opacity:.025; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* NAV */
+nav { position:fixed; inset:0 0 auto; height:var(--nav-h); display:flex; align-items:center; justify-content:space-between; padding:0 clamp(20px,5vw,56px); z-index:500; transition:background .4s,border-color .4s; }
+nav.scrolled { background:rgba(5,5,5,.95); border-bottom:1px solid var(--bdr); backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); }
+.nav-logo { font-family:'Bebas Neue',sans-serif; font-size:clamp(20px,3vw,26px); letter-spacing:.1em; background:linear-gradient(110deg,var(--f1),var(--f3)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; flex-shrink:0; }
+.nav-links { display:flex; gap:clamp(20px,3vw,40px); list-style:none; }
+.nav-links a { font-family:'Space Mono',monospace; font-size:var(--t-xs); letter-spacing:.16em; text-transform:uppercase; color:var(--mid); position:relative; transition:color .2s; }
+.nav-links a::after { content:''; position:absolute; bottom:-3px; left:0; right:0; height:1px; background:var(--f1); transform:scaleX(0); transform-origin:left; transition:transform .3s var(--ease); }
+.nav-links a:hover { color:var(--txt); } .nav-links a:hover::after { transform:scaleX(1); }
+.nav-hire { font-family:'Space Mono',monospace; font-size:var(--t-xs); letter-spacing:.14em; text-transform:uppercase; padding:10px 22px; border:1px solid var(--f1); color:var(--f1); transition:background .2s,color .2s; flex-shrink:0; }
+.nav-hire:hover { background:var(--f1); color:#000; }
+.ham { display:none; flex-direction:column; justify-content:center; gap:6px; width:44px; height:44px; align-items:flex-end; cursor:pointer; z-index:600; }
+.ham span { display:block; height:1.5px; background:var(--txt); transition:transform .3s,opacity .3s,width .3s,background .3s; }
+.ham span:nth-child(1){width:28px;} .ham span:nth-child(2){width:20px;} .ham span:nth-child(3){width:24px;}
+.ham.open span:nth-child(1){width:26px;transform:translateY(7.5px) rotate(45deg);background:var(--f1);}
+.ham.open span:nth-child(2){opacity:0;}
+.ham.open span:nth-child(3){width:26px;transform:translateY(-7.5px) rotate(-45deg);background:var(--f1);}
+.mob-nav { display:none; position:fixed; inset:0; z-index:550; background:#030303; flex-direction:column; align-items:flex-start; justify-content:center; padding:clamp(80px,15vw,120px) clamp(28px,8vw,64px); gap:4px; }
+.mob-nav.open { display:flex; }
+.mob-nav-link { font-family:'Bebas Neue',sans-serif; font-size:clamp(42px,13vw,72px); letter-spacing:.04em; color:var(--dim); display:flex; align-items:center; gap:16px; padding:8px 0; transition:color .2s,gap .3s; border-bottom:1px solid var(--bdr); width:100%; }
+.mob-nav-link:hover,.mob-nav-link:active{color:var(--f1);gap:24px;}
+.mob-nav-link::before { content:attr(data-num); font-family:'Space Mono',monospace; font-size:11px; color:var(--f1); letter-spacing:.1em; opacity:.8; margin-top:8px; }
+.mob-nav-footer { position:absolute; bottom:40px; left:clamp(28px,8vw,64px); font-family:'Space Mono',monospace; font-size:10px; letter-spacing:.16em; color:var(--dim); text-transform:uppercase; }
+@media (max-width:768px) { .nav-links,.nav-hire{display:none;} .ham{display:flex;} }
+
+/* DIVIDER */
+.div-fire { height:1px; background:linear-gradient(90deg,transparent 0%,var(--f1) 30%,var(--f3) 70%,transparent 100%); opacity:.18; }
+
+/* SECTION */
+.sec { padding:var(--s5) clamp(20px,5vw,56px); position:relative; z-index:1; }
+.inner { max-width:1200px; margin:0 auto; }
+.s-tag { font-family:'Space Mono',monospace; font-size:var(--t-xs); letter-spacing:.22em; text-transform:uppercase; color:var(--f2); display:flex; align-items:center; gap:10px; margin-bottom:clamp(8px,1.5vw,14px); }
+.s-tag::before { content:''; width:22px; height:1px; background:var(--f2); flex-shrink:0; }
+h2.s-title { font-family:'Bebas Neue',sans-serif; font-size:var(--t-2xl); line-height:.93; letter-spacing:.02em; }
+.fire-txt { background:linear-gradient(110deg,var(--f1),var(--f3)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.rv { opacity:0; transform:translateY(24px); transition:opacity .75s var(--ease),transform .75s var(--ease); }
+.rv.in { opacity:1; transform:none; }
+.rv.d1{transition-delay:.08s;} .rv.d2{transition-delay:.16s;} .rv.d3{transition-delay:.24s;} .rv.d4{transition-delay:.32s;}
+
+/* HERO */
+#hero { min-height:100svh; display:flex; align-items:center; padding-top:var(--nav-h); padding-left:clamp(20px,5vw,56px); padding-right:clamp(20px,5vw,56px); padding-bottom:clamp(48px,8vw,80px); position:relative; overflow:hidden; }
+.glow-a { position:absolute; top:5%; left:-15%; width:clamp(300px,60vw,700px); height:clamp(300px,60vw,700px); background:radial-gradient(circle,rgba(255,51,0,.08) 0%,transparent 65%); pointer-events:none; animation:glo 7s ease-in-out infinite alternate; }
+.glow-b { position:absolute; bottom:-5%; right:-10%; width:clamp(200px,40vw,500px); height:clamp(200px,40vw,500px); background:radial-gradient(circle,rgba(255,208,0,.05) 0%,transparent 65%); pointer-events:none; animation:glo 9s ease-in-out 3s infinite alternate; }
+@keyframes glo { from{transform:scale(1);}to{transform:scale(1.2);} }
+.hero-lines { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.hero-lines::before { content:''; position:absolute; top:0; right:clamp(20px,8vw,80px); width:1px; height:100%; background:linear-gradient(to bottom,transparent,var(--bdr2) 30%,var(--bdr2) 70%,transparent); }
+.hero-inner { max-width:1200px; width:100%; margin:0 auto; position:relative; z-index:2; }
+.hero-eyebrow { font-family:'Space Mono',monospace; font-size:var(--t-xs); letter-spacing:.24em; text-transform:uppercase; color:var(--f2); display:inline-flex; align-items:center; gap:10px; margin-bottom:clamp(20px,3vw,36px); opacity:0; animation:fu .8s var(--ease) .15s forwards; }
+.hero-eyebrow::before { content:''; width:28px; height:1px; background:var(--f2); }
+.avail-dot { display:inline-block; width:6px; height:6px; border-radius:50%; background:#22c55e; box-shadow:0 0 0 0 rgba(34,197,94,.4); animation:ping 2s ease-in-out infinite; }
+@keyframes ping { 0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.4);}50%{box-shadow:0 0 0 6px rgba(34,197,94,0);} }
+h1.hero-h1 { font-family:'Bebas Neue',sans-serif; font-size:var(--t-3xl); line-height:.88; letter-spacing:.02em; opacity:0; animation:fu .9s var(--ease) .3s forwards; }
+.hero-desc { font-size:var(--t-md); color:var(--mid); line-height:1.75; max-width:480px; margin-top:clamp(16px,2.5vw,28px); opacity:0; animation:fu .9s var(--ease) .5s forwards; }
+.hero-desc strong{color:var(--txt);font-weight:500;} .hero-desc em{color:var(--f2);font-style:normal;}
+.hero-ctas { display:flex; align-items:center; gap:clamp(12px,2vw,20px); flex-wrap:wrap; margin-top:clamp(28px,4vw,48px); opacity:0; animation:fu .9s var(--ease) .65s forwards; }
+.btn-fire { font-family:'Space Mono',monospace; font-size:var(--t-xs); letter-spacing:.14em; text-transform:uppercase; padding:clamp(13px,2vw,16px) clamp(24px,3.5vw,40px); background:linear-gradient(135deg,var(--f1),var(--f2)); color:#fff; position:relative; overflow:hidden; transition:transform .2s,box-shadow .3s; -webkit-tap-highlight-color:transparent; }
+.btn-fire::after { content:''; position:absolute; inset:0; background:linear-gradient(135deg,var(--f2),var(--f3)); opacity:0; transition:opacity .3s; }
+.btn-fire:hover{transform:translateY(-2px);box-shadow:0 10px 36px rgba(255,51,0,.35);} .btn-fire:hover::after{opacity:1;} .btn-fire span{position:relative;z-index:1;} .btn-fire:active{transform:translateY(0);}
+.btn-ghost { font-family:'Space Mono',monospace; font-size:var(--t-xs); letter-spacing:.14em; text-transform:uppercase; color:var(--mid); display:inline-flex; align-items:center; gap:8px; padding:clamp(13px,2vw,16px) 0; transition:color .2s,gap .2s; -webkit-tap-highlight-color:transparent; }
+.btn-ghost:hover{color:var(--txt);gap:14px;} .btn-ghost svg{flex-shrink:0;transition:transform .2s;} .btn-ghost:hover svg{transform:translateX(4px);}
+.hero-stats { display:flex; gap:clamp(28px,5vw,60px); flex-wrap:wrap; margin-top:clamp(40px,6vw,72px); padding-top:clamp(28px,4vw,40px); border-top:1px solid var(--bdr); opacity:0; animation:fu .9s var(--ease) .8s forwards; }
+.stat{display:flex;flex-direction:column;gap:4px;}
+.stat-n { font-family:'Bebas Neue',sans-serif; font-size:clamp(36px,6vw,56px); line-height:1; background:linear-gradient(110deg,var(--f1),var(--f3)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.stat-l { font-family:'Space Mono',monospace; font-size:var(--t-xs); letter-spacing:.16em; text-transform:uppercase; color:var(--dim); }
+@keyframes fu { to{opacity:1;transform:none;} }
+
+/* ABOUT */
+#about { background:var(--bg); }
+.about-grid { display:grid; grid-template-columns:1fr 1fr; gap:clamp(40px,6vw,96px); align-items:start; }
+.about-copy p { font-size:var(--t-md); color:#777; line-height:1.85; margin-bottom:clamp(12px,1.5vw,18px); }
+.about-copy p strong{color:var(--txt);font-weight:500;} .about-copy p em{color:var(--f2);font-style:normal;}
+.skills{display:flex;flex-direction:column;gap:clamp(18px,2.5vw,26px);}
+.sk-row{display:flex;flex-direction:column;gap:8px;}
+.sk-head { display:flex; justify-content:space-between; font-family:'Space Mono',monospace; font-size:var(--t-xs); letter-spacing:.1em; text-transform:uppercase; color:var(--dim); }
+.sk-head span:last-child{color:var(--f2);}
+.sk-bar{height:1.5px;background:var(--bdr2);position:relative;}
+.sk-fill { position:absolute; inset:0 auto 0 0; width:0; background:linear-gradient(90deg,var(--f1),var(--f3)); transition:width 1.3s var(--ease); }
+.sk-fill.anim{width:var(--w);}
+@media (max-width:768px) { .about-grid{grid-template-columns:1fr;gap:clamp(36px,6vw,56px);} }
+
+/* PORTFOLIO */
+#portfolio{background:var(--bg);}
+.filters { display:flex; gap:6px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding-bottom:4px; margin-bottom:clamp(28px,4vw,48px); }
+.filters::-webkit-scrollbar{display:none;}
+.f-btn { font-family:'Space Mono',monospace; font-size:var(--t-xs); letter-spacing:.14em; text-transform:uppercase; padding:10px 18px; white-space:nowrap; border:1px solid var(--bdr2); color:var(--dim); background:transparent; flex-shrink:0; transition:all .2s; -webkit-tap-highlight-color:transparent; min-height:44px; }
+.f-btn:hover{color:var(--txt);border-color:var(--bdr2);} .f-btn.on{background:var(--f1);border-color:var(--f1);color:#fff;}
+.masonry{columns:3;column-gap:10px;}
+@media (max-width:900px){.masonry{columns:2;}}
+@media (max-width:480px){.masonry{columns:1;}}
+.m-item { break-inside:avoid; margin-bottom:10px; position:relative; overflow:hidden; background:var(--card); cursor:none; transition:opacity .4s,transform .4s; }
+@media (pointer:coarse){.m-item{cursor:pointer;}}
+.m-item.hide{display:none;}
+.m-item img { width:100%; display:block; transition:transform .6s var(--ease),filter .4s; filter:brightness(.88); }
+.m-item:hover img{transform:scale(1.05);filter:brightness(1);}
+.m-ov { position:absolute; inset:0; background:linear-gradient(to top,rgba(3,3,3,.88) 0%,transparent 55%); opacity:0; transition:opacity .3s; display:flex; flex-direction:column; justify-content:flex-end; padding:clamp(12px,2vw,20px); }
+.m-item:hover .m-ov{opacity:1;}
+@media (pointer:coarse){.m-ov{opacity:1;background:linear-gradient(to top,rgba(3,3,3,.75) 0%,transparent 60%);}}
+.m-cat { font-family:'Space Mono',monospace; font-size:9px; letter-spacing:.2em; text-transform:uppercase; color:var(--f2); margin-bottom:3px; }
+.m-name { font-family:'Bebas Neue',sans-serif; font-size:clamp(15px,2.5vw,20px); letter-spacing:.05em; color:var(--txt); }
+
+/* LIGHTBOX */
+#lb { display:none; position:fixed; inset:0; z-index:800; background:rgba(3,3,3,.97); align-items:center; justify-content:center; padding:clamp(16px,3vw,32px); }
+#lb.open{display:flex;}
+#lb img { max-width:min(90vw,1000px); max-height:85svh; object-fit:contain; border:1px solid var(--bdr2); box-shadow:0 0 60px rgba(255,51,0,.12); }
+#lb-x { position:absolute; top:clamp(16px,3vw,28px); right:clamp(16px,3vw,32px); font-family:'Space Mono',monospace; font-size:11px; letter-spacing:.14em; color:var(--dim); cursor:none; transition:color .2s; padding:10px; }
+#lb-x:hover{color:var(--f1);}
+@media (pointer:coarse){#lb-x{cursor:pointer;}}
+
+/* SERVICES */
+#services{background:var(--bg2);}
+.svc-grid { display:grid; grid-template-columns:repeat(3,1fr); border:1px solid var(--bdr); background:var(--bdr); gap:1px; }
+@media (max-width:900px){.svc-grid{grid-template-columns:repeat(2,1fr);}}
+@media (max-width:520px){.svc-grid{grid-template-columns:1fr;}}
+.svc-card { background:var(--card); padding:clamp(28px,4vw,44px) clamp(24px,3.5vw,36px); position:relative; overflow:hidden; transition:background .3s; }
+.svc-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,var(--f1),var(--f3)); transform:scaleX(0); transform-origin:left; transition:transform .4s var(--ease); }
+.svc-card:hover::before{transform:scaleX(1);} .svc-card:hover{background:#101010;}
+.svc-icon{width:40px;height:40px;color:var(--f2);margin-bottom:clamp(16px,2.5vw,24px);}
+.svc-card h3 { font-family:'Bebas Neue',sans-serif; font-size:clamp(20px,3vw,26px); letter-spacing:.04em; margin-bottom:10px; }
+.svc-card p{font-size:var(--t-sm);color:var(--mid);line-height:1.7;}
+
+/* PRICING */
+#pricing{background:var(--bg);}
+.p-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:clamp(24px,3.5vw,40px);}
+.p-tab { font-family:'Space Mono',monospace; font-size:var(--t-xs); letter-spacing:.14em; text-transform:uppercase; padding:10px 18px; min-height:44px; border:1px solid var(--bdr2); color:var(--dim); background:transparent; transition:all .2s; -webkit-tap-highlight-color:transparent; }
+.p-tab:hover{color:var(--txt);} .p-tab.on{background:var(--bg3);border-color:var(--bdr2);color:var(--txt);}
+.p-panel{display:none;} .p-panel.on{display:block;}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+table{width:100%;border-collapse:collapse;border:1px solid var(--bdr);min-width:480px;}
+th,td{padding:clamp(10px,1.8vw,16px) clamp(12px,2vw,20px);text-align:left;border-bottom:1px solid var(--bdr);}
+th { font-family:'Space Mono',monospace; font-size:9px; letter-spacing:.16em; text-transform:uppercase; color:var(--dim); background:var(--bg3); white-space:nowrap; }
+td{font-size:var(--t-sm);color:var(--txt);}
+td:first-child{color:var(--mid);}
+td:last-child{color:var(--f2);font-family:'Space Mono',monospace;font-size:11px;white-space:nowrap;}
+tr:last-child td{border-bottom:none;} tr:hover td{background:rgba(255,255,255,.02);}
+.p-note{font-family:'Space Mono',monospace;font-size:var(--t-xs);letter-spacing:.1em;color:var(--dim);margin-bottom:clamp(20px,3vw,36px);}
+.rush-box{margin-top:20px;padding:clamp(20px,3vw,28px);border:1px solid rgba(255,51,0,.18);background:rgba(255,51,0,.04);}
+.rush-box h4{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--f1);margin-bottom:16px;}
+.rush-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--bdr);gap:16px;}
+.rush-row:last-child{border-bottom:none;}
+.rush-row span:first-child{font-size:var(--t-sm);color:var(--mid);}
+.rush-row span:last-child{font-family:'Space Mono',monospace;font-size:11px;color:var(--f2);white-space:nowrap;}
+
+/* PROCESS */
+#process{background:var(--bg2);}
+.proc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(20px,3vw,32px);}
+@media (max-width:768px){.proc-grid{grid-template-columns:repeat(2,1fr);}}
+@media (max-width:400px){.proc-grid{grid-template-columns:1fr;}}
+.proc-num { width:52px; height:52px; border-radius:50%; border:1px solid rgba(255,51,0,.4); display:flex; align-items:center; justify-content:center; font-family:'Bebas Neue',sans-serif; font-size:20px; color:var(--f1); margin-bottom:clamp(16px,2.5vw,24px); background:var(--bg2); transition:background .3s,color .3s,border-color .3s; }
+.proc-step:hover .proc-num{background:var(--f1);color:#000;border-color:var(--f1);}
+.proc-step h4{font-family:'Bebas Neue',sans-serif;font-size:clamp(18px,2.5vw,22px);letter-spacing:.04em;margin-bottom:8px;}
+.proc-step p{font-size:var(--t-sm);color:var(--mid);line-height:1.65;}
+
+/* CONTACT */
+#contact{background:var(--bg);}
+.contact-grid{display:grid;grid-template-columns:1fr 1.5fr;gap:clamp(40px,6vw,96px);align-items:start;}
+@media (max-width:768px){.contact-grid{grid-template-columns:1fr;gap:clamp(36px,6vw,56px);}}
+.c-info{display:flex;flex-direction:column;gap:clamp(24px,3.5vw,36px);}
+.c-row{display:flex;flex-direction:column;gap:6px;}
+.c-lbl{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);}
+.c-val{font-size:var(--t-md);color:var(--txt);}
+.c-val a{color:var(--f2);transition:color .2s;} .c-val a:hover{color:var(--f3);}
+.c-val .status{color:#22c55e;}
+.soc-links{display:flex;gap:10px;flex-wrap:wrap;}
+.soc-btn { font-family:'Space Mono',monospace; font-size:var(--t-xs); letter-spacing:.12em; text-transform:uppercase; padding:11px 18px; min-height:44px; border:1px solid var(--bdr2); color:var(--dim); display:inline-flex; align-items:center; gap:8px; transition:border-color .2s,color .2s; -webkit-tap-highlight-color:transparent; }
+.soc-btn:hover{border-color:rgba(88,101,242,.5);color:rgb(88,101,242);}
+.c-form{display:flex;flex-direction:column;gap:14px;}
+.f-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media (max-width:480px){.f-row{grid-template-columns:1fr;}}
+.f-field{display:flex;flex-direction:column;gap:8px;}
+.f-field label{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);}
+.f-field input,.f-field textarea,.f-field select { background:var(--bg3); border:1px solid var(--bdr); color:var(--txt); padding:14px 16px; font-family:'Inter',sans-serif; font-size:var(--t-sm); outline:none; transition:border-color .2s; -webkit-appearance:none; appearance:none; min-height:50px; width:100%; }
+.f-field input:focus,.f-field textarea:focus,.f-field select:focus{border-color:rgba(255,51,0,.5);}
+.f-field input::placeholder,.f-field textarea::placeholder{color:var(--dim);}
+.f-field textarea{resize:vertical;min-height:140px;}
+.f-field select option{background:#111;}
+.f-field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%23666' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;}
+.f-submit { font-family:'Space Mono',monospace; font-size:var(--t-xs); letter-spacing:.16em; text-transform:uppercase; padding:18px; width:100%; min-height:56px; background:linear-gradient(135deg,var(--f1),var(--f2)); color:#fff; transition:transform .2s,box-shadow .3s; -webkit-tap-highlight-color:transparent; }
+.f-submit:hover{transform:translateY(-2px);box-shadow:0 10px 36px rgba(255,51,0,.32);} .f-submit:active{transform:translateY(0);}
+
+/* FOOTER */
+footer{border-top:1px solid var(--bdr);padding:clamp(24px,3.5vw,36px) clamp(20px,5vw,56px);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;}
+.f-logo{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.1em;background:linear-gradient(110deg,var(--f1),var(--f3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.f-copy{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.12em;color:var(--dim);text-align:center;}
+.f-handle{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.14em;color:var(--f2);}
+
+/* SAFE AREA */
+@supports (padding:max(0px)){
+  nav{padding-left:max(clamp(20px,5vw,56px),env(safe-area-inset-left));padding-right:max(clamp(20px,5vw,56px),env(safe-area-inset-right));}
+  footer{padding-left:max(clamp(20px,5vw,56px),env(safe-area-inset-left));padding-right:max(clamp(20px,5vw,56px),env(safe-area-inset-right));padding-bottom:max(clamp(24px,3.5vw,36px),env(safe-area-inset-bottom));}
+  .sec{padding-left:max(clamp(20px,5vw,56px),env(safe-area-inset-left));padding-right:max(clamp(20px,5vw,56px),env(safe-area-inset-right));}
+  #hero{padding-left:max(clamp(20px,5vw,56px),env(safe-area-inset-left));padding-right:max(clamp(20px,5vw,56px),env(safe-area-inset-right));}
+  .mob-nav{padding-left:max(clamp(28px,8vw,64px),env(safe-area-inset-left));padding-right:max(clamp(28px,8vw,64px),env(safe-area-inset-right));}
+}
+  </style>
+</head>
+<body>
+
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<div id="lb" role="dialog" aria-modal="true">
+  <button id="lb-x">[ CLOSE ]</button>
+  <img id="lb-img" src="" alt="" />
+</div>
+
+<nav id="nav">
+  <div class="nav-logo">FLAME</div>
+  <ul class="nav-links">
+    <li><a href="#portfolio">Work</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#process">Process</a></li>
+  </ul>
+  <a href="#contact" class="nav-hire">Hire Me</a>
+  <div class="ham" id="ham" role="button" tabindex="0" aria-label="Open menu">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<div class="mob-nav" id="mobNav" aria-hidden="true">
+  <a href="#portfolio" class="mob-nav-link" data-num="01">Work</a>
+  <a href="#services"  class="mob-nav-link" data-num="02">Services</a>
+  <a href="#pricing"   class="mob-nav-link" data-num="03">Pricing</a>
+  <a href="#process"   class="mob-nav-link" data-num="04">Process</a>
+  <a href="#contact"   class="mob-nav-link" data-num="05">Contact</a>
+  <div class="mob-nav-footer">@flame_ps &nbsp;·&nbsp; excitedose.edits@gmail.com</div>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="glow-a"></div><div class="glow-b"></div><div class="hero-lines"></div>
+  <div class="hero-inner">
+    <div class="hero-eyebrow"><span class="avail-dot"></span>Available for projects</div>
+    <h1 class="hero-h1">DESIGN<br>THAT<br><span class="fire-txt">BURNS.</span></h1>
+    <p class="hero-desc">Graphic designer crafting <strong>fire-grade visuals</strong> — thumbnails, banners, logos, illustrations &amp; stickers that make creators <em>impossible to scroll past</em>.</p>
+    <div class="hero-ctas">
+      <a href="#portfolio" class="btn-fire"><span>View My Work</span></a>
+      <a href="#contact" class="btn-ghost">Start a Project <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-n">76+</div><div class="stat-l">Portfolio Pieces</div></div>
+      <div class="stat"><div class="stat-n">50+</div><div class="stat-l">Happy Clients</div></div>
+      <div class="stat"><div class="stat-n">4+</div><div class="stat-l">Years Active</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="div-fire"></div>
+
+<!-- ABOUT -->
+<section id="about" class="sec">
+  <div class="inner">
+    <div class="about-grid">
+      <div class="about-copy rv">
+        <div class="s-tag">About</div>
+        <h2 class="s-title" style="margin-bottom:clamp(20px,3vw,32px)">THE<br>DESIGNER<br><span class="fire-txt">BEHIND<br>THE FIRE</span></h2>
+        <p>I'm <strong>Flame</strong> — a graphic designer obsessed with visuals that hit hard and hold attention. I specialize in content that <em>performs</em>: thumbnails that pull the click, banners that define the brand, logos that last.</p>
+        <p>Every pixel is deliberate. Every project is a collaboration. I work with creators, brands, and businesses who refuse to blend in.</p>
+        <p>Based online — working globally. <em>Let's build something unforgettable.</em></p>
+      </div>
+      <div class="skills rv d2">
+        <div class="s-tag" style="margin-bottom:clamp(20px,3vw,32px)">Expertise</div>
+        <div class="sk-row"><div class="sk-head"><span>Thumbnail Design</span><span>98%</span></div><div class="sk-bar"><div class="sk-fill" style="--w:98%"></div></div></div>
+        <div class="sk-row"><div class="sk-head"><span>Banner Design</span><span>95%</span></div><div class="sk-bar"><div class="sk-fill" style="--w:95%"></div></div></div>
+        <div class="sk-row"><div class="sk-head"><span>Logo & Branding</span><span>90%</span></div><div class="sk-bar"><div class="sk-fill" style="--w:90%"></div></div></div>
+        <div class="sk-row"><div class="sk-head"><span>Illustration</span><span>85%</span></div><div class="sk-bar"><div class="sk-fill" style="--w:85%"></div></div></div>
+        <div class="sk-row"><div class="sk-head"><span>Sticker Art</span><span>88%</span></div><div class="sk-bar"><div class="sk-fill" style="--w:88%"></div></div></div>
+        <div class="sk-row"><div class="sk-head"><span>Photoshop</span><span>96%</span></div><div class="sk-bar"><div class="sk-fill" style="--w:96%"></div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="div-fire"></div>
+
+<!-- PORTFOLIO -->
+<section id="portfolio" class="sec">
+  <div class="inner">
+    <div class="rv" style="margin-bottom:clamp(28px,4vw,48px)">
+      <div class="s-tag">Portfolio</div>
+      <h2 class="s-title">SELECTED<br><span class="fire-txt">WORK</span></h2>
+    </div>
+    <div class="filters rv d1">
+      <button class="f-btn on" data-f="all">All Work</button>
+      <button class="f-btn" data-f="thumbnails">Thumbnails</button>
+      <button class="f-btn" data-f="banners">Banners</button>
+      <button class="f-btn" data-f="logos">Logos</button>
+      <button class="f-btn" data-f="illustrations">Illustrations</button>
+      <button class="f-btn" data-f="stickers">Stickers</button>
+    </div>
+    <div class="masonry rv d2" id="grid">
+
+      <!-- THUMBNAILS -->
+      <div class="m-item" data-c="thumbnails"><img src="images/thumbnails/BEFORE &amp; AFTER TUTORIAL THUMB.png" alt="Before After Tutorial" loading="lazy"><div class="m-ov"><div class="m-cat">Thumbnail</div><div class="m-name">Before &amp; After Tutorial</div></div></div>
+      <div class="m-item" data-c="thumbnails"><img src="images/thumbnails/BEGINNER INVESTMENT WARNING THUMB.png" alt="Beginner Investment Warning" loading="lazy"><div class="m-ov"><div class="m-cat">Thumbnail</div><div class="m-name">Investment Warning</div></div></div>
+      <div class="m-item" data-c="thumbnails"><img src="images/thumbnails/BUSINESS MODEL BREAKDOWN THUMB.png" alt="Business Model Breakdown" loading="lazy"><div class="m-ov"><div class="m-cat">Thumbnail</div><div class="m-name">Business Breakdown</div></div></div>
+      <div class="m-item" data-c="thumbnails"><img src="images/thumbnails/FIRST PERSON SHOOTER REACTION THUMB.png" alt="FPS Reaction" loading="lazy"><div class="m-ov"><div class="m-cat">Thumbnail</div><div class="m-name">FPS Reaction</div></div></div>
+      <div class="m-item" data-c="thumbnails"><img src="images/thumbnails/GIVEAWAY ANNOUNCEMENT COVER.png" alt="Giveaway Announcement" loading="lazy"><div class="m-ov"><div class="m-cat">Thumbnail</div><div class="m-name">Giveaway Announcement</div></div></div>
+      <div class="m-item" data-c="thumbnails"><img src="images/thumbnails/HORROR GAME JUMPSCARE THUMB.png" alt="Horror Game Jumpscare" loading="lazy"><div class="m-ov"><div class="m-cat">Thumbnail</div><div class="m-name">Horror Jumpscare</div></div></div>
+      <div class="m-item" data-c="thumbnails"><img src="images/thumbnails/INCOME REVEAL THUMBNAIL.png" alt="Income Reveal" loading="lazy"><div class="m-ov"><div class="m-cat">Thumbnail</div><div class="m-name">Income Reveal</div></div></div>
+      <div class="m-item" data-c="thumbnails"><img src="images/thumbnails/MINECRAFT CHALLENGE THUMB.png" alt="Minecraft Challenge" loading="lazy"><div class="m-ov"><div class="m-cat">Thumbnail</div><div class="m-name">Minecraft Challenge</div></div></div>
+      <div class="m-item" data-c="thumbnails"><img src="images/thumbnails/PERSONAL BRAND STORY COVER.png" alt="Personal Brand Story" loading="lazy"><div class="m-ov"><div class="m-cat">Thumbnail</div><div class="m-name">Personal Brand Story</div></div></div>
+      <div class="m-item" data-c="thumbnails"><img src="images/thumbnails/REACTIONSURPRISE DISCOVERY THUMB.png" alt="Reaction Discovery" loading="lazy"><div class="m-ov"><div class="m-cat">Thumbnail</div><div class="m-name">Surprise Discovery</div></div></div>
+      <div class="m-item" data-c="thumbnails"><img src="images/thumbnails/STEP BY STEP GUIDE THUMB.png" alt="Step By Step Guide" loading="lazy"><div class="m-ov"><div class="m-cat">Thumbnail</div><div class="m-name">Step by Step Guide</div></div></div>
+      <div class="m-item" data-c="thumbnails"><img src="images/thumbnails/TUTORIAL CAROUSEL FIRST SLIDE.png" alt="Tutorial Carousel" loading="lazy"><div class="m-ov"><div class="m-cat">Thumbnail</div><div class="m-name">Tutorial Carousel</div></div></div>
+      <div class="m-item" data-c="thumbnails"><img src="images/thumbnails/Thumb Skate Main.png" alt="Skate Thumb" loading="lazy"><div class="m-ov"><div class="m-cat">Thumbnail</div><div class="m-name">Skate Main</div></div></div>
+      <div class="m-item" data-c="thumbnails"><img src="images/thumbnails/Thumb-A Part-4 Final.png" alt="Part 4 Thumb" loading="lazy"><div class="m-ov"><div class="m-cat">Thumbnail</div><div class="m-name">Series Part 4</div></div></div>
+      <div class="m-item" data-c="thumbnails"><img src="images/thumbnails/after thumb.png" alt="After Thumb" loading="lazy"><div class="m-ov"><div class="m-cat">Thumbnail</div><div class="m-name">After Edit</div></div></div>
+      <div class="m-item" data-c="thumbnails"><img src="images/thumbnails/bgmi live thumb11.png" alt="BGMI Live" loading="lazy"><div class="m-ov"><div class="m-cat">Thumbnail</div><div class="m-name">BGMI Live</div></div></div>
+      <div class="m-item" data-c="thumbnails"><img src="images/thumbnails/minecraftwar.png" alt="Minecraft War" loading="lazy"><div class="m-ov"><div class="m-cat">Thumbnail</div><div class="m-name">Minecraft War</div></div></div>
+      <div class="m-item" data-c="thumbnails"><img src="images/thumbnails/thumb_adidas_puma.jpg" alt="Adidas vs Puma" loading="lazy"><div class="m-ov"><div class="m-cat">Thumbnail</div><div class="m-name">Adidas vs Puma</div></div></div>
+
+      <!-- BANNERS -->
+      <div class="m-item" data-c="banners"><img src="images/banners/FACEBOOK GAMING PAGE BANNER.png" alt="Facebook Gaming Banner" loading="lazy"><div class="m-ov"><div class="m-cat">Banner</div><div class="m-name">Facebook Gaming</div></div></div>
+      <div class="m-item" data-c="banners"><img src="images/banners/LINKEDIN BANNER FOR CREATIVE AGENCY.png" alt="LinkedIn Banner" loading="lazy"><div class="m-ov"><div class="m-cat">Banner</div><div class="m-name">LinkedIn Creative Agency</div></div></div>
+      <div class="m-item" data-c="banners"><img src="images/banners/TWITTERX HEADER FOR DESIGNER.png" alt="Twitter Header" loading="lazy"><div class="m-ov"><div class="m-cat">Banner</div><div class="m-name">Twitter/X Header</div></div></div>
+      <div class="m-item" data-c="banners"><img src="images/banners/YOUTUBE COMMUNITY BANNER POST.png" alt="YouTube Community Banner" loading="lazy"><div class="m-ov"><div class="m-cat">Banner</div><div class="m-name">YouTube Community</div></div></div>
+      <div class="m-item" data-c="banners"><img src="images/banners/COZY CAFE STREAM THEME.png" alt="Cozy Cafe Stream" loading="lazy"><div class="m-ov"><div class="m-cat">Banner</div><div class="m-name">Cozy Cafe Stream</div></div></div>
+      <div class="m-item" data-c="banners"><img src="images/banners/CYBERPUNK STREAM OVERLAY PACK.png" alt="Cyberpunk Stream Overlay" loading="lazy"><div class="m-ov"><div class="m-cat">Banner</div><div class="m-name">Cyberpunk Overlay</div></div></div>
+      <div class="m-item" data-c="banners"><img src="images/banners/FANTASY RPG STREAM PANELS.png" alt="Fantasy RPG Panels" loading="lazy"><div class="m-ov"><div class="m-cat">Banner</div><div class="m-name">Fantasy RPG Panels</div></div></div>
+      <div class="m-item" data-c="banners"><img src="images/banners/MINIMALIST ESPORTS STREAM OVERLAY.png" alt="Minimalist Esports Overlay" loading="lazy"><div class="m-ov"><div class="m-cat">Banner</div><div class="m-name">Minimalist Esports</div></div></div>
+      <div class="m-item" data-c="banners"><img src="images/banners/FASHION BRAND HERO BANNER.png" alt="Fashion Brand Hero" loading="lazy"><div class="m-ov"><div class="m-cat">Banner</div><div class="m-name">Fashion Brand Hero</div></div></div>
+      <div class="m-item" data-c="banners"><img src="images/banners/FOOD DELIVERY APP HERO.png" alt="Food Delivery Hero" loading="lazy"><div class="m-ov"><div class="m-cat">Banner</div><div class="m-name">Food Delivery App</div></div></div>
+      <div class="m-item" data-c="banners"><img src="images/banners/PERSONAL PORTFOLIO HERO BANNER.png" alt="Portfolio Hero Banner" loading="lazy"><div class="m-ov"><div class="m-cat">Banner</div><div class="m-name">Portfolio Hero</div></div></div>
+      <div class="m-item" data-c="banners"><img src="images/banners/SAAS PRODUCT HERO BANNER.png" alt="SaaS Product Hero" loading="lazy"><div class="m-ov"><div class="m-cat">Banner</div><div class="m-name">SaaS Product Hero</div></div></div>
+      <div class="m-item" data-c="banners"><img src="images/banners/FITNESS CHANNEL BANNER.png" alt="Fitness Channel Banner" loading="lazy"><div class="m-ov"><div class="m-cat">Banner</div><div class="m-name">Fitness Channel</div></div></div>
+      <div class="m-item" data-c="banners"><img src="images/banners/GAMING CHANNEL BANNER.png" alt="Gaming Channel Banner" loading="lazy"><div class="m-ov"><div class="m-cat">Banner</div><div class="m-name">Gaming Channel</div></div></div>
+      <div class="m-item" data-c="banners"><img src="images/banners/LIFESTYLE VLOG CHANNEL BANNER.png" alt="Lifestyle Vlog Banner" loading="lazy"><div class="m-ov"><div class="m-cat">Banner</div><div class="m-name">Lifestyle Vlog</div></div></div>
+      <div class="m-item" data-c="banners"><img src="images/banners/MUSIC ARTIST CHANNEL BANNER.png" alt="Music Artist Banner" loading="lazy"><div class="m-ov"><div class="m-cat">Banner</div><div class="m-name">Music Artist</div></div></div>
+
+      <!-- LOGOS -->
+      <div class="m-item" data-c="logos"><img src="images/logos/ARCHITECTURE FIRM ICON.png" alt="Architecture Firm Logo" loading="lazy"><div class="m-ov"><div class="m-cat">Logo</div><div class="m-name">Architecture Firm</div></div></div>
+      <div class="m-item" data-c="logos"><img src="images/logos/FINANCE APP ICON LOGO.png" alt="Finance App Logo" loading="lazy"><div class="m-ov"><div class="m-cat">Logo</div><div class="m-name">Finance App</div></div></div>
+      <div class="m-item" data-c="logos"><img src="images/logos/GAMING CLAN ICON.png" alt="Gaming Clan Logo" loading="lazy"><div class="m-ov"><div class="m-cat">Logo</div><div class="m-name">Gaming Clan</div></div></div>
+      <div class="m-item" data-c="logos"><img src="images/logos/YOGA STUDIO FLAME ICON.png" alt="Yoga Studio Logo" loading="lazy"><div class="m-ov"><div class="m-cat">Logo</div><div class="m-name">Yoga Studio</div></div></div>
+      <div class="m-item" data-c="logos"><img src="images/logos/BARBER SHOP CREST.png" alt="Barber Shop Crest" loading="lazy"><div class="m-ov"><div class="m-cat">Logo</div><div class="m-name">Barber Shop Crest</div></div></div>
+      <div class="m-item" data-c="logos"><img src="images/logos/COFFEE SHOP BADGE LOGO.png" alt="Coffee Shop Badge" loading="lazy"><div class="m-ov"><div class="m-cat">Logo</div><div class="m-name">Coffee Shop Badge</div></div></div>
+      <div class="m-item" data-c="logos"><img src="images/logos/ESPORTS TEAM EMBLEM.png" alt="Esports Team Emblem" loading="lazy"><div class="m-ov"><div class="m-cat">Logo</div><div class="m-name">Esports Emblem</div></div></div>
+      <div class="m-item" data-c="logos"><img src="images/logos/SECURITY AGENCY SHIELD BADGE.png" alt="Security Shield Badge" loading="lazy"><div class="m-ov"><div class="m-cat">Logo</div><div class="m-name">Security Shield</div></div></div>
+      <div class="m-item" data-c="logos"><img src="images/logos/FITNESS BRAND COMBINATION MARK.png" alt="Fitness Brand Mark" loading="lazy"><div class="m-ov"><div class="m-cat">Logo</div><div class="m-name">Fitness Brand</div></div></div>
+      <div class="m-item" data-c="logos"><img src="images/logos/PHOTOGRAPHY BRAND COMBINATION MARK.png" alt="Photography Brand Mark" loading="lazy"><div class="m-ov"><div class="m-cat">Logo</div><div class="m-name">Photography Brand</div></div></div>
+      <div class="m-item" data-c="logos"><img src="images/logos/PODCAST NETWORK COMBINATION MARK.png" alt="Podcast Network Mark" loading="lazy"><div class="m-ov"><div class="m-cat">Logo</div><div class="m-name">Podcast Network</div></div></div>
+      <div class="m-item" data-c="logos"><img src="images/logos/TATTOO STUDIO COMBINATION MARK.png" alt="Tattoo Studio Mark" loading="lazy"><div class="m-ov"><div class="m-cat">Logo</div><div class="m-name">Tattoo Studio</div></div></div>
+      <div class="m-item" data-c="logos"><img src="images/logos/LUXURY FASHION WORDMARK.png" alt="Luxury Fashion Wordmark" loading="lazy"><div class="m-ov"><div class="m-cat">Logo</div><div class="m-name">Luxury Fashion</div></div></div>
+      <div class="m-item" data-c="logos"><img src="images/logos/MUSIC ARTIST WORDMARK.png" alt="Music Artist Wordmark" loading="lazy"><div class="m-ov"><div class="m-cat">Logo</div><div class="m-name">Music Artist</div></div></div>
+      <div class="m-item" data-c="logos"><img src="images/logos/STREETWEAR BRAND WORDMARK.png" alt="Streetwear Wordmark" loading="lazy"><div class="m-ov"><div class="m-cat">Logo</div><div class="m-name">Streetwear Brand</div></div></div>
+      <div class="m-item" data-c="logos"><img src="images/logos/TECH STARTUP WORDMARK.png" alt="Tech Startup Wordmark" loading="lazy"><div class="m-ov"><div class="m-cat">Logo</div><div class="m-name">Tech Startup</div></div></div>
+
+      <!-- ILLUSTRATIONS -->
+      <div class="m-item" data-c="illustrations"><img src="images/illustrations/CUTE FOOD MASCOT CHARACTER.png" alt="Cute Food Mascot" loading="lazy"><div class="m-ov"><div class="m-cat">Illustration</div><div class="m-name">Food Mascot</div></div></div>
+      <div class="m-item" data-c="illustrations"><img src="images/illustrations/CYBERPUNK STREETWEAR MASCOT.png" alt="Cyberpunk Streetwear Mascot" loading="lazy"><div class="m-ov"><div class="m-cat">Illustration</div><div class="m-name">Cyberpunk Mascot</div></div></div>
+      <div class="m-item" data-c="illustrations"><img src="images/illustrations/DARK FANTASY VILLAIN PORTRAIT.png" alt="Dark Fantasy Villain" loading="lazy"><div class="m-ov"><div class="m-cat">Illustration</div><div class="m-name">Dark Fantasy Villain</div></div></div>
+      <div class="m-item" data-c="illustrations"><img src="images/illustrations/MYTHOLOGICAL WARRIOR CHARACTER.png" alt="Mythological Warrior" loading="lazy"><div class="m-ov"><div class="m-cat">Illustration</div><div class="m-name">Mythological Warrior</div></div></div>
+      <div class="m-item" data-c="illustrations"><img src="images/illustrations/COZY CAFE WINDOW SCENE.png" alt="Cozy Cafe Scene" loading="lazy"><div class="m-ov"><div class="m-cat">Illustration</div><div class="m-name">Cozy Cafe Scene</div></div></div>
+      <div class="m-item" data-c="illustrations"><img src="images/illustrations/FOREST SPIRIT NATURE SCENE.png" alt="Forest Spirit Scene" loading="lazy"><div class="m-ov"><div class="m-cat">Illustration</div><div class="m-name">Forest Spirit</div></div></div>
+      <div class="m-item" data-c="illustrations"><img src="images/illustrations/NEON NIGHT CITY AERIAL SCENE.png" alt="Neon Night City" loading="lazy"><div class="m-ov"><div class="m-cat">Illustration</div><div class="m-name">Neon City Aerial</div></div></div>
+      <div class="m-item" data-c="illustrations"><img src="images/illustrations/RETRO SPACE AGE EDITORIAL.png" alt="Retro Space Age" loading="lazy"><div class="m-ov"><div class="m-cat">Illustration</div><div class="m-name">Retro Space Age</div></div></div>
+      <div class="m-item" data-c="illustrations"><img src="images/illustrations/3D CHROME LETTERING.png" alt="3D Chrome Lettering" loading="lazy"><div class="m-ov"><div class="m-cat">Illustration</div><div class="m-name">3D Chrome Type</div></div></div>
+      <div class="m-item" data-c="illustrations"><img src="images/illustrations/BOTANICAL HAND LETTERING.png" alt="Botanical Hand Lettering" loading="lazy"><div class="m-ov"><div class="m-cat">Illustration</div><div class="m-name">Botanical Lettering</div></div></div>
+      <div class="m-item" data-c="illustrations"><img src="images/illustrations/GRAFFITI WILDSTYLE WORD.png" alt="Graffiti Wildstyle" loading="lazy"><div class="m-ov"><div class="m-cat">Illustration</div><div class="m-name">Graffiti Wildstyle</div></div></div>
+      <div class="m-item" data-c="illustrations"><img src="images/illustrations/VINTAGE SCRIPT QUOTE PRINT.png" alt="Vintage Script Print" loading="lazy"><div class="m-ov"><div class="m-cat">Illustration</div><div class="m-name">Vintage Script Print</div></div></div>
+
+      <!-- STICKERS -->
+      <div class="m-item" data-c="stickers"><img src="images/stickers/MISO Sticker 1 - Sleepy.png" alt="MISO Sleepy Sticker" loading="lazy"><div class="m-ov"><div class="m-cat">Sticker</div><div class="m-name">MISO — Sleepy</div></div></div>
+      <div class="m-item" data-c="stickers"><img src="images/stickers/MISO Sticker 2 - Angry.png" alt="MISO Angry Sticker" loading="lazy"><div class="m-ov"><div class="m-cat">Sticker</div><div class="m-name">MISO — Angry</div></div></div>
+      <div class="m-item" data-c="stickers"><img src="images/stickers/MISO Sticker 3 - Smug.png" alt="MISO Smug Sticker" loading="lazy"><div class="m-ov"><div class="m-cat">Sticker</div><div class="m-name">MISO — Smug</div></div></div>
+      <div class="m-item" data-c="stickers"><img src="images/stickers/MISO Sticker 4 - Derp.png" alt="MISO Derp Sticker" loading="lazy"><div class="m-ov"><div class="m-cat">Sticker</div><div class="m-name">MISO — Derp</div></div></div>
+      <div class="m-item" data-c="stickers"><img src="images/stickers/Confident Avocado Sticker.png" alt="Confident Avocado" loading="lazy"><div class="m-ov"><div class="m-cat">Sticker</div><div class="m-name">Confident Avocado</div></div></div>
+      <div class="m-item" data-c="stickers"><img src="images/stickers/Excited Taco Sticker.png" alt="Excited Taco" loading="lazy"><div class="m-ov"><div class="m-cat">Sticker</div><div class="m-name">Excited Taco</div></div></div>
+      <div class="m-item" data-c="stickers"><img src="images/stickers/Sad Noodles Sticker.png" alt="Sad Noodles" loading="lazy"><div class="m-ov"><div class="m-cat">Sticker</div><div class="m-name">Sad Noodles</div></div></div>
+      <div class="m-item" data-c="stickers"><img src="images/stickers/Zen Sushi Sticker.png" alt="Zen Sushi" loading="lazy"><div class="m-ov"><div class="m-cat">Sticker</div><div class="m-name">Zen Sushi</div></div></div>
+      <div class="m-item" data-c="stickers"><img src="images/stickers/CRYSTAL BALL Sticker.png" alt="Crystal Ball Sticker" loading="lazy"><div class="m-ov"><div class="m-cat">Sticker</div><div class="m-name">Crystal Ball</div></div></div>
+      <div class="m-item" data-c="stickers"><img src="images/stickers/DRIP Sticker - Melting Crown.png" alt="Drip Melting Crown" loading="lazy"><div class="m-ov"><div class="m-cat">Sticker</div><div class="m-name">Drip Crown</div></div></div>
+      <div class="m-item" data-c="stickers"><img src="images/stickers/HAUNTED TEACUP Sticker.png" alt="Haunted Teacup" loading="lazy"><div class="m-ov"><div class="m-cat">Sticker</div><div class="m-name">Haunted Teacup</div></div></div>
+      <div class="m-item" data-c="stickers"><img src="images/stickers/HEAT Sticker - Flaming Sneaker.png" alt="Flaming Sneaker" loading="lazy"><div class="m-ov"><div class="m-cat">Sticker</div><div class="m-name">Flaming Sneaker</div></div></div>
+      <div class="m-item" data-c="stickers"><img src="images/stickers/MOON MOTH Sticker.png" alt="Moon Moth Sticker" loading="lazy"><div class="m-ov"><div class="m-cat">Sticker</div><div class="m-name">Moon Moth</div></div></div>
+      <div class="m-item" data-c="stickers"><img src="images/stickers/POISON MUSHROOM Sticker.png" alt="Poison Mushroom" loading="lazy"><div class="m-ov"><div class="m-cat">Sticker</div><div class="m-name">Poison Mushroom</div></div></div>
+      <div class="m-item" data-c="stickers"><img src="images/stickers/RARE Sticker - Glitch Diamond.png" alt="Glitch Diamond" loading="lazy"><div class="m-ov"><div class="m-cat">Sticker</div><div class="m-name">Glitch Diamond</div></div></div>
+      <div class="m-item" data-c="stickers"><img src="images/stickers/WAVY Sticker - Dripping Peace Sign.png" alt="Dripping Peace Sign" loading="lazy"><div class="m-ov"><div class="m-cat">Sticker</div><div class="m-name">Drip Peace Sign</div></div></div>
+
+    </div>
+  </div>
+</section>
+
+<div class="div-fire"></div>
+
+<!-- SERVICES -->
+<section id="services" class="sec">
+  <div class="inner">
+    <div class="rv" style="margin-bottom:clamp(32px,5vw,56px)"><div class="s-tag">What I Do</div><h2 class="s-title">SERVICES</h2></div>
+    <div class="svc-grid rv d1">
+      <div class="svc-card"><svg class="svc-icon" viewBox="0 0 44 44" fill="none"><rect x="2" y="8" width="40" height="28" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M10 28l8-10 6 7 4-5 6 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="18" r="3" stroke="currentColor" stroke-width="1.5"/></svg><h3>Thumbnails</h3><p>Click-optimized thumbnails for YouTube, Shorts, and social. Built to win the 0.3-second attention window every time.</p></div>
+      <div class="svc-card"><svg class="svc-icon" viewBox="0 0 44 44" fill="none"><rect x="2" y="12" width="40" height="20" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M12 22h20M22 17v10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><h3>Banners</h3><p>Channel art, Twitter/X headers, Twitch panels, Discord banners. First impressions that tell your story before a word is read.</p></div>
+      <div class="svc-card"><svg class="svc-icon" viewBox="0 0 44 44" fill="none"><polygon points="22,4 28,16 42,18 32,28 35,42 22,35 9,42 12,28 2,18 16,16" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg><h3>Logos & Branding</h3><p>Marks built to last. Wordmarks, icons, full identity systems — instantly recognizable and infinitely versatile.</p></div>
+      <div class="svc-card"><svg class="svc-icon" viewBox="0 0 44 44" fill="none"><path d="M8 36l8-12 6 8 8-14 10 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="14" r="6" stroke="currentColor" stroke-width="1.5"/></svg><h3>Illustrations</h3><p>Custom digital illustrations — characters, scenes, concept art. Original artwork no one else can license.</p></div>
+      <div class="svc-card"><svg class="svc-icon" viewBox="0 0 44 44" fill="none"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><rect x="24" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><rect x="8" y="24" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><rect x="24" y="24" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/></svg><h3>Sticker Packs</h3><p>Emotes, Telegram stickers, merch-ready art. Expressive, on-brand, and made to spread everywhere your audience lives.</p></div>
+      <div class="svc-card"><svg class="svc-icon" viewBox="0 0 44 44" fill="none"><path d="M22 4v4M22 36v4M4 22h4M36 22h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="22" cy="22" r="10" stroke="currentColor" stroke-width="1.5"/><circle cx="22" cy="22" r="4" stroke="currentColor" stroke-width="1.5"/></svg><h3>Rush Delivery</h3><p>Need it fast? 1 thumbnail under 12 hours, 4-packs in 48h, 8-packs in 5 days — premium turnaround available.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="div-fire"></div>
+
+<!-- PRICING -->
+<section id="pricing" class="sec">
+  <div class="inner">
+    <div class="rv" style="margin-bottom:clamp(28px,4vw,48px)"><div class="s-tag">Transparent Pricing</div><h2 class="s-title">RATES &amp;<br><span class="fire-txt">PACKAGES</span></h2></div>
+    <p class="p-note rv">All prices in USD · 2 revisions included · rates vary by niche complexity</p>
+    <div class="p-tabs rv d1">
+      <button class="p-tab on" data-pt="thumbs">Thumbnails</button>
+      <button class="p-tab" data-pt="banners">Banners</button>
+      <button class="p-tab" data-pt="logos">Logos</button>
+    </div>
+    <div class="p-panel on" id="pt-thumbs">
+      <div class="tbl-wrap"><table><thead><tr><th>Package</th><th>Finance</th><th>Tech</th><th>Gaming</th><th>Motivation</th><th>Shorts</th></tr></thead><tbody>
+        <tr><td>1 Thumbnail</td><td>$30–$50</td><td>$25–$40</td><td>$12–$22</td><td>$18–$32</td><td>$8–$15</td></tr>
+        <tr><td>4 Thumbnails</td><td>$100–$170</td><td>$80–$140</td><td>$45–$78</td><td>$62–$108</td><td>$30–$55</td></tr>
+        <tr><td>8 Thumbnails</td><td>$180–$300</td><td>$145–$250</td><td>$78–$135</td><td>$110–$185</td><td>$52–$95</td></tr>
+        <tr><td>15 Thumbnails</td><td>$320–$520</td><td>$260–$420</td><td>$138–$235</td><td>$195–$330</td><td>$92–$165</td></tr>
+        <tr><td>30 Thumbnails</td><td>$580–$900</td><td>$460–$760</td><td>$240–$410</td><td>$345–$590</td><td>$160–$290</td></tr>
+      </tbody></table></div>
+      <div class="rush-box rv"><h4>Rush Delivery Add-ons</h4>
+        <div class="rush-row"><span>1 Thumbnail — Under 12 hours</span><span>+$10–$15</span></div>
+        <div class="rush-row"><span>4 Thumbnails — 48 hours</span><span>+$25–$35</span></div>
+        <div class="rush-row"><span>8 Thumbnails — 5 days</span><span>+$40–$60</span></div>
+      </div>
+    </div>
+    <div class="p-panel" id="pt-banners">
+      <div class="tbl-wrap"><table><thead><tr><th>Type</th><th>Price Range</th></tr></thead><tbody>
+        <tr><td>YouTube Channel Art</td><td>$20–$45</td></tr>
+        <tr><td>Twitter / X Header</td><td>$15–$35</td></tr>
+        <tr><td>Twitch Banner + Panels</td><td>$35–$70</td></tr>
+        <tr><td>Discord Server Banner</td><td>$18–$40</td></tr>
+        <tr><td>Full Channel Kit (All)</td><td>$80–$150</td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="p-panel" id="pt-logos">
+      <div class="tbl-wrap"><table><thead><tr><th>Type</th><th>Price Range</th></tr></thead><tbody>
+        <tr><td>Wordmark / Text Logo</td><td>$30–$60</td></tr>
+        <tr><td>Icon / Symbol Logo</td><td>$40–$80</td></tr>
+        <tr><td>Combined Mark</td><td>$60–$120</td></tr>
+        <tr><td>Full Brand Kit</td><td>$120–$250</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<div class="div-fire"></div>
+
+<!-- PROCESS -->
+<section id="process" class="sec">
+  <div class="inner">
+    <div class="rv" style="margin-bottom:clamp(32px,5vw,60px)"><div class="s-tag">How It Works</div><h2 class="s-title">THE<br><span class="fire-txt">PROCESS</span></h2></div>
+    <div class="proc-grid">
+      <div class="proc-step rv d1"><div class="proc-num">01</div><h4>Brief</h4><p>Tell me your niche, reference examples, and what makes your brand different. The more detail, the better the output.</p></div>
+      <div class="proc-step rv d2"><div class="proc-num">02</div><h4>Quote</h4><p>I confirm scope, pricing, and timeline. No surprises — everything agreed before a single pixel moves.</p></div>
+      <div class="proc-step rv d3"><div class="proc-num">03</div><h4>Design</h4><p>I get to work. You get a first draft fast, with full context on the creative decisions made.</p></div>
+      <div class="proc-step rv d4"><div class="proc-num">04</div><h4>Deliver</h4><p>Up to 2 revisions, then final files in all formats you need. Done. Deployed. Performing.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="div-fire"></div>
+
+<!-- CONTACT -->
+<section id="contact" class="sec">
+  <div class="inner">
+    <div class="rv" style="margin-bottom:clamp(32px,5vw,60px)"><div class="s-tag">Let's Work</div><h2 class="s-title">START A<br><span class="fire-txt">PROJECT</span></h2></div>
+    <div class="contact-grid">
+      <div class="c-info rv">
+        <div class="c-row"><div class="c-lbl">Email</div><div class="c-val"><a href="mailto:excitedose.edits@gmail.com">excitedose.edits@gmail.com</a></div></div>
+        <div class="c-row"><div class="c-lbl">Handle</div><div class="c-val">@flame_ps</div></div>
+        <div class="c-row"><div class="c-lbl">Response Time</div><div class="c-val">Within 24 hours</div></div>
+        <div class="c-row"><div class="c-lbl">Availability</div><div class="c-val"><span class="status">● Open for projects</span></div></div>
+        <div class="c-row">
+          <div class="c-lbl" style="margin-bottom:12px">Find Me On</div>
+          <div class="soc-links">
+            <a href="https://discord.com/users/flame_ps" target="_blank" rel="noopener" class="soc-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+              Discord
+            </a>
+          </div>
+        </div>
+      </div>
+      <form class="c-form rv d2" id="cForm" novalidate>
+        <div class="f-row">
+          <div class="f-field"><label for="fn">Your Name</label><input type="text" id="fn" name="name" placeholder="John Creator" autocomplete="name" required /></div>
+          <div class="f-field"><label for="fe">Your Email</label><input type="email" id="fe" name="email" placeholder="you@example.com" autocomplete="email" required /></div>
+        </div>
+        <div class="f-field"><label for="fsvc">Service Needed</label>
+          <select id="fsvc" name="service"><option value="">Select a service</option><option>Thumbnail Design</option><option>Banner / Channel Art</option><option>Logo &amp; Branding</option><option>Illustration</option><option>Sticker Pack</option><option>Rush Order</option><option>Other / Not Sure</option></select>
+        </div>
+        <div class="f-field"><label for="fbdg">Budget Range (USD)</label>
+          <select id="fbdg" name="budget"><option value="">Select budget</option><option>Under $50</option><option>$50–$100</option><option>$100–$250</option><option>$250+</option></select>
+        </div>
+        <div class="f-field"><label for="fmsg">Project Details</label><textarea id="fmsg" name="message" placeholder="Tell me about your channel/brand, references you love, and what you need..." required></textarea></div>
+        <button type="submit" class="f-submit">Send Brief</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="f-logo">FLAME</div>
+  <div class="f-copy">© 2025 Flame — All rights reserved</div>
+  <div class="f-handle">@flame_ps</div>
+</footer>
+
+<script>
+/* CURSOR */
+const dot=document.getElementById('cursor-dot'),ring=document.getElementById('cursor-ring');
+if(window.matchMedia('(pointer:fine)').matches){
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+  (function tick(){dot.style.cssText=`left:${mx}px;top:${my}px`;rx+=(mx-rx)*.10;ry+=(my-ry)*.10;ring.style.cssText=`left:${rx}px;top:${ry}px`;requestAnimationFrame(tick);})();
+  document.querySelectorAll('a,button,.m-item,.f-btn,.svc-card,.proc-step').forEach(el=>{el.addEventListener('mouseenter',()=>ring.classList.add('on'));el.addEventListener('mouseleave',()=>ring.classList.remove('on'));});
+}
+/* NAV */
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>nav.classList.toggle('scrolled',window.scrollY>50),{passive:true});
+/* HAMBURGER */
+const ham=document.getElementById('ham'),mob=document.getElementById('mobNav');
+function toggleMenu(state){const open=state??!mob.classList.contains('open');ham.classList.toggle('open',open);mob.classList.toggle('open',open);mob.setAttribute('aria-hidden',String(!open));document.body.style.overflow=open?'hidden':'';}
+ham.addEventListener('click',()=>toggleMenu());
+ham.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')toggleMenu();});
+mob.querySelectorAll('.mob-nav-link').forEach(l=>l.addEventListener('click',()=>toggleMenu(false)));
+/* FILTER */
+const fBtns=document.querySelectorAll('.f-btn'),items=document.querySelectorAll('.m-item');
+fBtns.forEach(btn=>btn.addEventListener('click',()=>{
+  fBtns.forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  const f=btn.dataset.f;
+  items.forEach(it=>{const show=f==='all'||it.dataset.c===f;it.classList.toggle('hide',!show);if(show){it.style.opacity='0';it.style.transform='translateY(12px)';requestAnimationFrame(()=>{it.style.transition='opacity .4s ease,transform .4s ease';it.style.opacity='1';it.style.transform='none';});}});
+}));
+/* LIGHTBOX */
+const lb=document.getElementById('lb'),lbImg=document.getElementById('lb-img');
+function openLb(src,alt){lbImg.src=src;lbImg.alt=alt;lb.classList.add('open');document.body.style.overflow='hidden';}
+function closeLb(){lb.classList.remove('open');document.body.style.overflow='';}
+items.forEach(it=>it.addEventListener('click',()=>{const img=it.querySelector('img');openLb(img.src,img.alt);}));
+document.getElementById('lb-x').addEventListener('click',closeLb);
+lb.addEventListener('click',e=>{if(e.target===lb)closeLb();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLb();});
+/* PRICING TABS */
+document.querySelectorAll('.p-tab').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.p-tab').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.p-panel').forEach(p=>p.classList.remove('on'));
+  btn.classList.add('on');document.getElementById('pt-'+btn.dataset.pt).classList.add('on');
+}));
+/* SCROLL REVEAL */
+const rvObs=new IntersectionObserver((entries)=>{entries.forEach((e,i)=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('in'),i*70);rvObs.unobserve(e.target);}});},{threshold:.1});
+document.querySelectorAll('.rv').forEach(el=>rvObs.observe(el));
+/* SKILL BARS */
+const skObs=new IntersectionObserver((entries)=>{entries.forEach(e=>{if(e.isIntersecting){e.target.querySelectorAll('.sk-fill').forEach(f=>f.classList.add('anim'));skObs.unobserve(e.target);}});},{threshold:.3});
+document.querySelectorAll('.skills').forEach(el=>skObs.observe(el));
+/* CONTACT FORM */
+document.getElementById('cForm').addEventListener('submit',function(e){
+  e.preventDefault();const d=Object.fromEntries(new FormData(this));
+  const sub=encodeURIComponent(`[Flame Portfolio] ${d.service||'Project'} Inquiry`);
+  const bod=encodeURIComponent(`Hi Flame,\n\nName: ${d.name}\nEmail: ${d.email}\nService: ${d.service}\nBudget: ${d.budget}\n\n${d.message}`);
+  window.location.href=`mailto:excitedose.edits@gmail.com?subject=${sub}&body=${bod}`;
+});
+</script>
+</body>
+</html>
